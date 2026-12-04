@@ -15,9 +15,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.13.0",
-    "globals": "^17.13.0",
-    "knip": "^6.42.1",
-    "prettier": "^3.9.10"
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "knip": "^6.47.0",
+    "prettier": "^3.10.1"
   }
 }

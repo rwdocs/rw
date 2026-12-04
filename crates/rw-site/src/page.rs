@@ -190,8 +190,7 @@ impl From<StorageError> for RenderError {
             StorageErrorKind::NotFound => Self::FileNotFound(
                 e.path
                     .as_deref()
-                    .map(|p| p.to_string_lossy().to_string())
-                    .unwrap_or_default(),
+                    .map_or_default(|p| p.to_string_lossy().to_string()),
             ),
             _ => Self::Storage(e),
         }

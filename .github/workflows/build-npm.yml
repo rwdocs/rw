@@ -51,7 +51,7 @@ jobs:
 
       # The release skips the cache, so nothing a CI run saved can reach a
       # published binary.
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: inputs.plan == ''
         with:
           key: ${{ matrix.target }}
@@ -63,7 +63,7 @@ jobs:
           version: 0.14.1
 
       - name: Install cargo-zigbuild
-        uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2.87.30
+        uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
         if: ${{ contains(matrix.target, 'musl') }}
         with:
           tool: cargo-zigbuild
@@ -72,7 +72,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.22.1"
+          node-version: "26.13.1"
 
       - name: Install dependencies
         run: npm ci
@@ -103,7 +103,7 @@ jobs:
       matrix:
         include:
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             build: npm -w @rwdocs/core run build -- --target aarch64-apple-darwin -- --locked
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
@@ -120,7 +120,7 @@ jobs:
       matrix:
         include:
           - target: x86_64-unknown-linux-gnu
-            image: node:22.23.3-bookworm-slim@sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392
+            image: node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d
     runs-on: ubuntu-latest
     steps: &test-native-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,7 +146,7 @@ jobs:
       matrix:
         include:
           - target: x86_64-unknown-linux-musl
-            image: node:22.23.3-alpine3.24@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402
+            image: node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
     runs-on: ubuntu-latest
     steps: *test-native-steps
 
@@ -160,7 +160,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.22.1"
+          node-version: "26.13.1"
 
       - name: Install dependencies
         run: npm ci

@@ -1,6 +1,6 @@
 {
   "name": "@rwdocs/core",
-  "version": "0.1.36",
+  "version": "0.2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/rwdocs/rw"
@@ -25,7 +25,7 @@
     "prepublishOnly": "napi prepublish --skip-optional-publish --no-gh-release"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.10.8"
+    "@napi-rs/cli": "^3.10.12"
   },
   "files": [
     "index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@rwdocs/viewer",
-  "version": "0.1.36",
+  "version": "0.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rwdocs/rw.git"
@@ -25,38 +25,38 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.65.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/svelte": "^5.4.2",
-    "@tsconfig/svelte": "^5.0.8",
-    "@types/node": "^25.9.9",
-    "@vitest/coverage-v8": "^5.0.5",
-    "@vitest/eslint-plugin": "^1.6.27",
-    "eslint": "^10.13.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "eslint": "^10.16.0",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-better-tailwindcss": "^4.10.0",
-    "eslint-plugin-boundaries": "^7.2.1",
-    "eslint-plugin-playwright": "^2.12.1",
-    "eslint-plugin-regexp": "^3.3.1",
-    "eslint-plugin-svelte": "^3.23.1",
-    "globals": "^17.13.0",
-    "jsdom": "^29.1.1",
-    "lightningcss": "^1.32.0",
-    "prettier": "^3.9.10",
-    "prettier-plugin-svelte": "^4.1.1",
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-boundaries": "^7.4.4",
+    "eslint-plugin-playwright": "^2.12.2",
+    "eslint-plugin-regexp": "^3.3.3",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "lightningcss": "^1.33.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.2.0",
     "publint": "^0.3.25",
-    "rollup-plugin-license": "3.7.1",
-    "svelte": "^5.57.2",
-    "svelte-check": "^4.7.7",
-    "svelte-eslint-parser": "^1.9.0",
-    "tailwindcss": "^4.3.3",
+    "rollup-plugin-license": "3.7.2",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
+    "svelte-eslint-parser": "^1.10.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.2",
-    "vite": "^8.3.5",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.3.8",
     "vite-plugin-dts": "^5.1.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.1"
   },
   "exports": {
     ".": {
@@ -77,6 +77,6 @@
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/roboto": "^5.3.0",
-    "approx-string-match": "^2.0.1"
+    "approx-string-match": "^2.0.3"
   }
 }

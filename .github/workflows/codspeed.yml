@@ -23,7 +23,7 @@ on:
 
 env:
   # renovate: datasource=crate depName=cargo-codspeed
-  CARGO_CODSPEED_VERSION: "5.0.2"
+  CARGO_CODSPEED_VERSION: "6.0.0"
 
 concurrency:
   # Adding any other label starts a run that skips every job; its own group
@@ -73,7 +73,7 @@ jobs:
         run: cargo codspeed build -p rw-renderer
 
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@821a40cd6c80e3cfe387caf55668287addd808da # v5.5.0
+        uses: CodSpeedHQ/action@af75f77f17a054769abefaa42fe8dc2975469b5f # v5.6.3
         with:
           mode: simulation
           run: cargo codspeed run
@@ -133,7 +133,7 @@ jobs:
       # is what uv/ruff do, and it keeps ~40s of the toolchain reinstall off the
       # metered runner.
       - name: Install cargo-codspeed
-        uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2.87.30
+        uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
         with:
           tool: cargo-codspeed@${{ env.CARGO_CODSPEED_VERSION }}
 
@@ -146,7 +146,7 @@ jobs:
         run: tar -xzf codspeed-site.tar.gz
 
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@821a40cd6c80e3cfe387caf55668287addd808da # v5.5.0
+        uses: CodSpeedHQ/action@af75f77f17a054769abefaa42fe8dc2975469b5f # v5.6.3
         with:
           mode: walltime
           run: cargo codspeed run

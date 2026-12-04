@@ -81,7 +81,7 @@ impl Meta {
         let PageHead {
             frontmatter,
             title: h1_title,
-        } = markdown.map(PageHead::from).unwrap_or_default();
+        } = markdown.map_or_default(PageHead::from);
 
         let overlay = frontmatter
             .as_deref()
