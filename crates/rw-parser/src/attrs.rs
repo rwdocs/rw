@@ -46,9 +46,7 @@ pub(crate) fn parse_fence_info(info: &str) -> (String, Attrs) {
         .unwrap_or("")
         .to_owned();
     // cmark has already decoded the info string's escapes.
-    let attrs = inner
-        .map(|inner| parse_attrs(inner, Escapes::default()))
-        .unwrap_or_default();
+    let attrs = inner.map_or_default(|inner| parse_attrs(inner, Escapes::default()));
     (language, attrs)
 }
 
