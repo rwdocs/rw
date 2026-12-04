@@ -261,8 +261,7 @@ mod tests {
                     }
                     let warnings = source
                         .strip_prefix("warn ")
-                        .map(|rest| Vec::from([rest.to_owned()]))
-                        .unwrap_or_default();
+                        .map_or_default(|rest| Vec::from([rest.to_owned()]));
                     Ok(Resolved {
                         asset: Asset::Inline(DiagramContent::Svg(format!("<svg>{source}</svg>"))),
                         size: Some(Size {

@@ -1325,7 +1325,7 @@ mod tests {
         let mut seen = None;
         while let Some(event) = parser.next() {
             if let Event::CodeBlock(payload) = event {
-                seen = Some((payload.language.clone(), payload.source.clone()));
+                seen = Some((payload.language.clone(), payload.source));
             }
         }
         assert_eq!(
@@ -1989,7 +1989,7 @@ mod tests {
             let mut attrs = None;
             while let Some(event) = parser.next() {
                 if let Event::InlineDirective(payload) = event {
-                    attrs = Some(payload.args.attrs.clone());
+                    attrs = Some(payload.args.attrs);
                 }
             }
             let mut attrs = attrs.expect(md);

@@ -711,9 +711,7 @@ impl Sections {
             Some(name) => {
                 let namespace = match target.namespace {
                     Some(namespace) => namespace.parse().map_err(|_| RefpathError::NotFound)?,
-                    None => base
-                        .map(|sp| sp.section.namespace.clone())
-                        .unwrap_or_default(),
+                    None => base.map_or_default(|sp| sp.section.namespace.clone()),
                 };
                 let mut matches: Vec<_> = self
                     .by_ref

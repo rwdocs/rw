@@ -23,6 +23,8 @@
   "
 >
   {#if prefix}<span class="opacity-70">…{prefix}</span>{/if}<mark
-    class="rounded-sm bg-(--rw-highlight) px-0.5 text-inherit not-italic">{exact}</mark
-  >{#if suffix}<span class="opacity-70">{suffix}…</span>{/if}
+    class="rounded-sm bg-(--rw-highlight) px-0.5 text-inherit not-italic"
+  >
+    {exact}
+  </mark>{#if suffix}<span class="opacity-70">{suffix}…</span>{/if}
 </blockquote>
