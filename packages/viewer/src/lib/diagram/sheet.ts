@@ -58,8 +58,8 @@ const sheetCache = new Map<string, CSSStyleSheet>();
  *
  * Memoized by CSS string so every article root adopts one object and every
  * modal root adopts another, rather than one sheet per diagram. Returns `null`
- * where constructable stylesheets are unavailable (jsdom, older browsers) or
- * where parsing throws, so the caller can fall back to a `<style>` element.
+ * where constructable stylesheets are unavailable or parsing throws, so the
+ * caller can fall back to a `<style>` element.
  */
 export function sheetFor(css: string): CSSStyleSheet | null {
   const cached = sheetCache.get(css);
@@ -80,16 +80,7 @@ export function sheetFor(css: string): CSSStyleSheet | null {
  *
  * `adoptedStyleSheets` shares one sheet object across every diagram root that
  * takes the same CSS (see `sheetFor`), which costs less memory than a `<style>`
- * per root. It is unavailable in jsdom (and in older browsers), so fall back to
- * an inline `<style>` — equivalent in effect, and the extra cost is per-root
- * memory rather than render time.
- *
- * Only the fallback path is reachable under jsdom. The adopted path is asserted
- * by the Playwright diagram-isolation spec ("a wrapped diagram is styled by the
- * sheet its shadow root adopts"), which runs in a real browser: it checks the
- * root took this branch (one adopted sheet, no `<style>` fallback) and that the
- * declarations land — an over-wide SVG clamped to its column, and `svg text`
- * resolving to Roboto.
+ * per root. Browsers without support fall back to an inline `<style>`.
  */
 export function applySheet(root: ShadowRoot, css: string): void {
   const sheet = "adoptedStyleSheets" in root ? sheetFor(css) : null;
