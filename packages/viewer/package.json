@@ -38,7 +38,7 @@
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-better-tailwindcss": "^4.10.0",
     "eslint-plugin-boundaries": "^7.4.4",
-    "eslint-plugin-playwright": "^2.12.1",
+    "eslint-plugin-playwright": "^2.12.2",
     "eslint-plugin-regexp": "^3.3.3",
     "eslint-plugin-svelte": "^3.23.1",
     "globals": "^17.13.0",
