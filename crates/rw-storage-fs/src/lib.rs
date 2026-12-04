@@ -395,8 +395,7 @@ fn modified_event_kind(
         .0
         .read()
         .get(url_path)
-        .map(|cached| Arc::clone(&cached.diagnostics))
-        .unwrap_or_default();
+        .map_or_default(|cached| Arc::clone(&cached.diagnostics));
     match meta_cache.resolve(url_path, content_path.as_deref(), sidecar_path.as_deref()) {
         // Only a rescan logs a metadata problem, and an unchanged meta
         // triggers none.
@@ -519,10 +518,7 @@ fn to_storage_event(
         return StorageEvent::File { path };
     }
     let url_path = if let Ok(rel_path) = event.path.strip_prefix(resolver.source_dir()) {
-        let filename = rel_path
-            .file_name()
-            .map(|f| f.to_string_lossy())
-            .unwrap_or_default();
+        let filename = rel_path.file_name().map_or_default(|f| f.to_string_lossy());
         // Unclassified paths passed `is_relevant` as directories.
         classify_relpath(rel_path, &filename)
             .map_or_else(|| dir_url_path(rel_path), Classification::into_url_path)

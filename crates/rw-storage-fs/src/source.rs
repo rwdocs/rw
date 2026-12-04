@@ -123,10 +123,7 @@ pub(crate) fn watch_patterns() -> Vec<Pattern> {
 /// `file_stem`, which would leave `payments.meta`) and re-attaches the parent
 /// directory — mirroring the standalone-`.md` arm of `file_path_to_url`.
 fn named_meta_url(rel_path: &Path) -> String {
-    let filename = rel_path
-        .file_name()
-        .map(|f| f.to_string_lossy())
-        .unwrap_or_default();
+    let filename = rel_path.file_name().map_or_default(|f| f.to_string_lossy());
     let stem = filename.strip_suffix(META_SUFFIX).unwrap_or(&filename);
 
     match rel_path.parent() {
@@ -215,7 +212,7 @@ pub(crate) fn content_fallback_name(url_path: &str, resolved: Option<&Path>) -> 
 
 /// Get URL path from parent directory of a relative path.
 fn parent_url_path(rel_path: &Path) -> String {
-    rel_path.parent().map(dir_url_path).unwrap_or_default()
+    rel_path.parent().map_or_default(dir_url_path)
 }
 
 /// URL path of a directory: its whole relative path, where a file's loses
