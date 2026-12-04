@@ -448,11 +448,12 @@ rw-annotation[data-strategy="fuzzy"] {
 rw-annotation[data-active="true"] {
   background-color: var(--rw-highlight-active);
 }
-/* In-progress text selection while drafting a new comment. Uses the CSS
- * Custom Highlight API because the draft selection has no wrapper yet —
- * mutating the DOM mid-drag would fight the user's selection. */
-::highlight(rw-comment-active) {
-  background-color: var(--rw-highlight-active);
+/* The draft selection has no wrapper yet. Keep its selector separate so
+ * browsers without Custom Highlights still color active annotations. */
+@supports selector(::highlight(rw-comment-active)) {
+  ::highlight(rw-comment-active) {
+    background-color: var(--rw-highlight-active);
+  }
 }
 
 /* Code blocks — theme-matched surface. The Tailwind Typography plugin's
