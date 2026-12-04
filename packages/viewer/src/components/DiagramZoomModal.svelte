@@ -411,8 +411,10 @@
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
-            stroke-linejoin="round"><path d="M5 12h14" /></svg
+            stroke-linejoin="round"
           >
+            <path d="M5 12h14" />
+          </svg>
         </IconButton>
         <Button
           variant="secondary"
@@ -432,8 +434,10 @@
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
-            stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg
+            stroke-linejoin="round"
           >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
         </IconButton>
       </div>
       <!-- Close is a different class of action (dismiss the modal), set apart from

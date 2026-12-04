@@ -462,9 +462,8 @@ impl Resolver<'_> {
         if self.meta_source.is_none() && is_meta_include_pattern(target) {
             return;
         }
-        let hint = misspelled
-            .map(|on_disk| format!("; the file on disk is '{on_disk}'"))
-            .unwrap_or_default();
+        let hint =
+            misspelled.map_or_default(|on_disk| format!("; the file on disk is '{on_disk}'"));
         if candidates.is_empty() {
             self.warnings.push(format!(
                 "Include file not found: '{include_path}' (no include directories configured){hint}"

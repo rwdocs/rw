@@ -397,18 +397,15 @@ impl SiteState {
     /// eligible only when it explicitly declares both kind and name.
     #[must_use]
     pub fn find_sections_by_name(&self, name: &str) -> Vec<(&str, &Section)> {
-        self.sections_by_name
-            .get(name)
-            .map(|indices| {
-                indices
-                    .iter()
-                    .filter_map(|&idx| {
-                        let path = &self.documents[idx].path;
-                        self.sections.get(path).map(|info| (path.as_str(), info))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
+        self.sections_by_name.get(name).map_or_default(|indices| {
+            indices
+                .iter()
+                .filter_map(|&idx| {
+                    let path = &self.documents[idx].path;
+                    self.sections.get(path).map(|info| (path.as_str(), info))
+                })
+                .collect()
+        })
     }
 
     /// Builds a navigation tree scoped to `scope_path`.
