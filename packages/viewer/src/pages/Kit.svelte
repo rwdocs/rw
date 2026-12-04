@@ -165,9 +165,9 @@
       <h2 id="menu" class="text-2xl font-semibold text-fg-default">Menu</h2>
       <p class="text-sm text-fg-muted">
         Compound API: <code>Menu.Root</code> + <code>Menu.Item</code>. Anchor is an external
-        <code>HTMLElement</code> ref. Items can be links (<code>href</code>) or buttons (<code
-          >onclick</code
-        >); arrow keys navigate.
+        <code>HTMLElement</code> ref. Items can be links (<code>href</code>) or buttons (<code>
+          onclick
+        </code>); arrow keys navigate.
       </p>
     </header>
     <div>
