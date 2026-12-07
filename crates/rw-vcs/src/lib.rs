@@ -7,7 +7,6 @@ use gix::discover::upwards::Options as DiscoverOptions;
 use gix::object::Kind as ObjectKind;
 use gix::objs::compute_hash;
 use gix::open::Options as OpenOptions;
-use gix::sec::trust::Mapping as TrustMapping;
 use gix::{Commit, ObjectId, Repository, ThreadSafeRepository};
 use parking_lot::Mutex;
 
@@ -66,10 +65,7 @@ impl Vcs {
             // honors `safe.directory` only from global and system config, which
             // isolation does not read. And `include.path` and `includeIf` are
             // not expanded even inside `.git/config`.
-            TrustMapping {
-                full: OpenOptions::isolated(),
-                reduced: OpenOptions::isolated(),
-            },
+            |_, _| OpenOptions::isolated(),
         )
         .ok();
         Self {
