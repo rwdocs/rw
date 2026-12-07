@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render } from "@testing-library/svelte";
+import { fireEvent, render, within } from "@testing-library/svelte";
 import App from "./App.svelte";
 import { MockResizeObserver } from "$lib/ui/hooks/__fixtures__/resize-observer-mock";
 
@@ -39,6 +39,14 @@ function controlledFetch() {
     return new Promise<Response>(() => {});
   });
   return { fetchFn, navigation, config };
+}
+
+function installLiveReloadSocket() {
+  const socket = { onmessage: vi.fn<(event: MessageEvent<string>) => void>(), close: vi.fn() };
+  vi.stubGlobal("WebSocket", function MockWebSocket() {
+    return socket;
+  });
+  return socket;
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -141,6 +149,126 @@ describe("App startup requests", () => {
     render(App, { fetchFn: fetchFn as typeof fetch });
 
     await vi.waitFor(() => expect(fetchFn).toHaveBeenCalledWith("/_api/config"));
+  });
+
+  it("reports an unknown embedded scope without loading root content", async () => {
+    const { fetchFn, navigation } = controlledFetch();
+    const { findByRole } = render(App, {
+      fetchFn: fetchFn as typeof fetch,
+      embedded: true,
+      basePath: "/catalog/demo/docs",
+      sectionRef: "domain:default/missing",
+    });
+
+    navigation.resolve(new Response(null, { status: 404 }));
+
+    expect((await findByRole("alert")).textContent).toContain(
+      "Section not found: domain:default/missing",
+    );
+    expect(fetchFn.mock.calls).toEqual([
+      ["/_api/navigation?sectionRef=domain%3Adefault%2Fmissing", expect.anything()],
+    ]);
+  });
+
+  it("recovers root navigation without a homepage after live reload removes the open section", async () => {
+    visit("/domains/billing/guide");
+    const socket = installLiveReloadSocket();
+    const billingRef = "domain:default/billing";
+    const sectionNavigation = deferred<Response>();
+    let removed = false;
+    const fetchFn = vi.fn<typeof fetch>(async (url) => {
+      const { pathname, searchParams } = new URL(
+        url instanceof Request ? url.url : url,
+        window.location.origin,
+      );
+      switch (pathname) {
+        case "/_api/config":
+          return json({ liveReloadEnabled: true });
+        case "/_api/navigation":
+          if (searchParams.get("sectionRef") === billingRef) {
+            return removed ? new Response(null, { status: 404 }) : sectionNavigation.promise;
+          }
+          return json({
+            ...navTree(rootSection, "/"),
+            items: [{ path: "/surviving", title: "Surviving page" }],
+          });
+        case "/_api/pages/domains/billing/guide":
+          return removed
+            ? new Response(null, { status: 404 })
+            : json(pageResponse("domains/billing/guide", billingRef));
+        case "/_api/pages/":
+          return new Response(null, { status: 404 });
+        default:
+          return json([]);
+      }
+    });
+    const { findByText, findByRole, getByRole } = render(App, { fetchFn });
+
+    await findByText("body");
+    await vi.waitFor(() =>
+      expect(fetchFn).toHaveBeenCalledWith(
+        "/_api/navigation?sectionRef=domain%3Adefault%2Fbilling",
+        expect.anything(),
+      ),
+    );
+    removed = true;
+    socket.onmessage(new MessageEvent("message", { data: JSON.stringify({ type: "structure" }) }));
+
+    const main = within(getByRole("main"));
+    expect((await main.findByRole("alert")).textContent).toContain("Section not found");
+    expect(fetchFn).not.toHaveBeenCalledWith("/_api/pages/", expect.anything());
+    sectionNavigation.resolve(json(navTree(billingSection, "/domains/billing")));
+
+    await fireEvent.click(main.getByRole("button", { name: "Go to site home" }));
+    await main.findByText("Page not found");
+    await findByRole("link", { name: "Surviving page" });
+    expect(window.location.pathname).toBe("/");
+    expect(fetchFn).toHaveBeenCalledWith(
+      "/_api/navigation",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
+  it("keeps the mobile drawer closed when recovering at the same homepage URL", async () => {
+    visit("/");
+    const socket = installLiveReloadSocket();
+    let removed = false;
+    const fetchFn = vi.fn<typeof fetch>(async (url) => {
+      const { pathname, searchParams } = new URL(
+        url instanceof Request ? url.url : url,
+        window.location.origin,
+      );
+      switch (pathname) {
+        case "/_api/config":
+          return json({ liveReloadEnabled: true });
+        case "/_api/navigation":
+          if (removed && searchParams.has("sectionRef")) return new Response(null, { status: 404 });
+          return json({
+            ...navTree(removed ? rootSection : billingSection, "/"),
+            items: [{ path: "/surviving", title: "Surviving page" }],
+          });
+        case "/_api/pages/":
+          return removed
+            ? new Response(null, { status: 404 })
+            : json(pageResponse("", "domain:default/billing"));
+        default:
+          return json([]);
+      }
+    });
+    const { findByText, findByRole, getByRole, queryByRole } = render(App, { fetchFn });
+
+    await findByText("body");
+    await fireEvent.click(await findByRole("button", { name: "Open menu" }));
+    expect(getByRole("dialog", { name: "Mobile navigation" })).toBeDefined();
+
+    removed = true;
+    socket.onmessage(new MessageEvent("message", { data: JSON.stringify({ type: "structure" }) }));
+    const main = within(getByRole("main"));
+    await fireEvent.click(await main.findByRole("button", { name: "Go to site home" }));
+    await main.findByText("Page not found");
+    await findByRole("link", { name: "Surviving page" });
+
+    expect(queryByRole("dialog", { name: "Mobile navigation" })).toBeNull();
   });
 
   it("skips config when embedded", async () => {

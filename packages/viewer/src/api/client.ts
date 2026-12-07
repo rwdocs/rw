@@ -25,6 +25,13 @@ export class NotFoundError extends Error {
   }
 }
 
+export class SectionNotFoundError extends Error {
+  constructor(sectionRef: string) {
+    super(`Section not found: ${sectionRef || '""'}`);
+    this.name = "SectionNotFoundError";
+  }
+}
+
 interface FetchNavigationOptions extends FetchOptions {
   /** Section ref string (e.g., "domain:default/billing") to load navigation for a specific section. */
   sectionRef?: string;
@@ -47,11 +54,16 @@ export function createApiClient(apiBase: string, fetchFn: typeof fetch = fetch):
   return {
     async fetchNavigation(options?: FetchNavigationOptions): Promise<NavigationTree> {
       const params = new URLSearchParams();
-      if (options?.sectionRef) {
-        params.set("sectionRef", options.sectionRef);
+      const sectionRef = options?.sectionRef;
+      if (sectionRef !== undefined) {
+        params.set("sectionRef", sectionRef);
       }
-      const url = params.toString() ? `${base}/navigation?${params}` : `${base}/navigation`;
+      const query = params.toString();
+      const url = query ? `${base}/navigation?${query}` : `${base}/navigation`;
       const response = await fetchFn(url, buildRequestInit(options));
+      if (response.status === 404 && sectionRef !== undefined) {
+        throw new SectionNotFoundError(sectionRef);
+      }
       return readJson<NavigationTree>(response, "Failed to fetch navigation");
     },
 

@@ -346,6 +346,14 @@ back to resolving the link against the current mount's own base path — a
 last resort for a host that violates the contract, not something to rely on
 for correct cross-entity navigation.
 
+## Request scoped navigation
+
+Omit `sectionRef` (or pass `null` to `getNavigation`) to request root navigation.
+A supplied ref that does not resolve returns HTTP 404 from `rw serve`.
+`getNavigation` rejects with `code: "InvalidArg"` for the same case. If your
+host wraps the native API, map that rejection to 404 rather than treating it
+as a storage failure or retrying without the scope.
+
 ## Resolve section ancestry with `sectionAncestry`
 
 Both the page response (`renderPage` / the page HTTP API) and the navigation
