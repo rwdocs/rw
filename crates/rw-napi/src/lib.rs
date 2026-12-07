@@ -6,13 +6,16 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
-use napi::Result;
+use napi::{Result, Status};
 use napi_derive::napi;
 use rw_cache::{Cache, NullCache};
 use rw_cache_s3::S3Cache;
 use rw_config::Config;
 use rw_error::error_chain;
-use rw_site::{PageEntry, PageRendererConfig, ScopeInfo, SectionAnchor, SectionEntry, Site, api};
+use rw_site::{
+    NavigationError, PageEntry, PageRendererConfig, ScopeInfo, SectionAnchor, SectionEntry, Site,
+    api,
+};
 use rw_storage::{
     Storage, StorageErrorKind, content_disposition, file_content_type, mtime_to_datetime,
 };
@@ -196,9 +199,15 @@ impl RwSite {
     #[napi]
     pub async fn get_navigation(&self, section_ref: Option<String>) -> Result<NavigationResponse> {
         self.with_site(move |site| {
-            let nav = api::NavigationResponse::from(
-                site.navigation(section_ref.as_deref()).map_err(js_error)?,
-            );
+            let nav = site
+                .navigation(section_ref.as_deref())
+                .map_err(|error| match error {
+                    NavigationError::SectionNotFound(_) => {
+                        napi::Error::new(Status::InvalidArg, error)
+                    }
+                    NavigationError::Storage(error) => js_error(error),
+                })?;
+            let nav = api::NavigationResponse::from(nav);
             Ok(NavigationResponse {
                 items: nav.items.into_iter().map(convert_nav_item).collect(),
                 scope: convert_scope_info(nav.scope),

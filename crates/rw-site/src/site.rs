@@ -22,6 +22,17 @@ use rw_meta::Meta;
 use rw_renderer::encode_url_path;
 use rw_storage::{PageText, Storage, StorageError, download_content_type};
 
+/// Failure to load navigation for a requested scope.
+#[derive(Debug, thiserror::Error)]
+pub enum NavigationError {
+    /// No section matches the supplied ref.
+    #[error("Section not found: {0}")]
+    SectionNotFound(String),
+    /// The site could not be loaded.
+    #[error(transparent)]
+    Storage(#[from] StorageError),
+}
+
 /// Get the depth of a URL path.
 ///
 /// Examples:
@@ -213,15 +224,19 @@ impl Site {
     ///
     /// # Errors
     ///
-    /// Returns [`StorageError`] if the initial site load fails (storage
-    /// unreachable). Subsequent reload failures are logged and stale data
-    /// is returned instead.
-    pub fn navigation(&self, section_ref: Option<&str>) -> Result<Navigation, StorageError> {
+    /// Returns [`NavigationError::SectionNotFound`] if the supplied ref does
+    /// not resolve, or [`NavigationError::Storage`] if the initial load fails.
+    /// After a reload failure, the lookup uses the last available snapshot.
+    pub fn navigation(&self, section_ref: Option<&str>) -> Result<Navigation, NavigationError> {
         let snapshot = self.reload_if_needed()?;
-        let scope_path = section_ref
-            .and_then(|r| snapshot.sections().find_by_ref(r).map(str::to_owned))
-            .unwrap_or_default();
-        Ok(snapshot.navigation(&scope_path))
+        let scope_path = match section_ref {
+            None => "",
+            Some(section_ref) => snapshot
+                .sections()
+                .find_by_ref(section_ref)
+                .ok_or_else(|| NavigationError::SectionNotFound(section_ref.to_owned()))?,
+        };
+        Ok(snapshot.navigation(scope_path))
     }
 
     /// Returns every section in the site as a flat list — the unscoped
@@ -1700,9 +1715,11 @@ mod tests {
         let storage = MockStorage::new().with_scan_error(StorageErrorKind::Unavailable);
         let site = create_site_with_storage(storage);
 
-        let result = site.navigation(None);
-        assert!(result.is_err());
-        assert_eq!(result.unwrap_err().kind, StorageErrorKind::Unavailable);
+        let error = site.navigation(Some("domain:default/billing")).unwrap_err();
+        let NavigationError::Storage(error) = error else {
+            panic!("expected a storage error, got {error:?}");
+        };
+        assert_eq!(error.kind, StorageErrorKind::Unavailable);
     }
 
     // A caller that maps "no path" to a 404 must not see an unreachable backend

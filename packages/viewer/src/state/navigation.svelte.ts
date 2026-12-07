@@ -1,7 +1,7 @@
 import { SvelteSet } from "svelte/reactivity";
 import { untrack } from "svelte";
 import type { NavigationTree, NavItem, SectionInfo } from "../types";
-import type { ApiClient } from "../api/client";
+import { SectionNotFoundError, type ApiClient } from "../api/client";
 import { SectionLinks, sectionRefString } from "$lib/sectionRefs";
 
 export function collectParentPaths(items: NavItem[]): string[] {
@@ -30,6 +30,7 @@ export class Navigation {
   tree = $state.raw<NavigationTree | null>(null);
   loading = $state(true);
   error = $state<string | null>(null);
+  sectionNotFound = $state(false);
   // `SvelteSet`, not a `$state` Set: `$state` proxies plain objects and arrays
   // but not collections, so a plain Set would ignore `.add()`/`.delete()` and
   // update only on reassignment.
@@ -40,6 +41,7 @@ export class Navigation {
   private apiClient: ApiClient;
   private currentController: AbortController | null = null;
   private inFlight: { sectionRef: string | undefined; done: Promise<void> } | null = null;
+  private requestedSectionRef: string | undefined;
   private activePath: string | null = null;
   private readonly links: SectionLinks;
 
@@ -55,7 +57,7 @@ export class Navigation {
 
   get isEmpty(): boolean {
     const tree = this.tree;
-    return tree !== null && tree.items.length === 0 && !tree.parentScope;
+    return this.error === null && tree !== null && tree.items.length === 0 && !tree.parentScope;
   }
 
   load = (sectionRef?: string, options?: { bypassCache?: boolean }): Promise<void> => {
@@ -67,6 +69,10 @@ export class Navigation {
     return entry.done;
   };
 
+  /** Retry the requested scope when no current page can name its section. */
+  refresh = (pageRef?: string): Promise<void> =>
+    this.load(pageRef ?? this.requestedSectionRef, { bypassCache: true });
+
   /** Load `sectionRef`'s tree unless it is already shown or on its way. */
   loadSection = async (sectionRef: string): Promise<void> => {
     const pending = this.inFlight;
@@ -77,14 +83,19 @@ export class Navigation {
       await pending.done;
       return this.loadSection(sectionRef);
     }
-    // A load for another section would replace the shown tree when it lands.
-    if (pending || sectionRef !== this.currentSectionRef) return this.load(sectionRef);
+    // Don't subscribe the page effect to request errors; that would retry its own failures.
+    if (pending || sectionRef !== this.currentSectionRef || untrack(() => this.error !== null)) {
+      return this.load(sectionRef);
+    }
   };
 
   private fetchTree = async (
     sectionRef: string | undefined,
     options?: { bypassCache?: boolean },
   ): Promise<void> => {
+    const retryingMissing =
+      sectionRef === this.requestedSectionRef && untrack(() => this.sectionNotFound);
+    this.requestedSectionRef = sectionRef;
     this.currentController?.abort();
     const controller = new AbortController();
     this.currentController = controller;
@@ -93,10 +104,11 @@ export class Navigation {
     // displaying the existing tree while fetching updated data in the background.
     // Use untrack to avoid creating a reactive dependency on `tree` — this method
     // is called from an $effect chain, and tracking `tree` would cause an infinite loop.
-    if (!untrack(() => this.tree)) {
-      this.loading = true;
+    if (!retryingMissing) {
+      if (!untrack(() => this.tree)) this.loading = true;
+      this.error = null;
+      this.sectionNotFound = false;
     }
-    this.error = null;
 
     try {
       const tree = await this.apiClient.fetchNavigation({
@@ -118,14 +130,18 @@ export class Navigation {
       );
       this.tree = tree;
       this.loading = false;
+      this.error = null;
+      this.sectionNotFound = false;
       this.replaceCollapsed(collapsed);
       this.currentSectionRef = shownRef;
     } catch (e) {
       // Judge supersession by our signal, not the error: a superseded fetch can
       // reject with a plain Error, and a host fetchFn can raise its own AbortError.
       if (controller.signal.aborted) return;
-      const message = e instanceof Error ? e.message : "Unknown error";
-      this.error = message;
+      if (!retryingMissing) {
+        this.error = e instanceof Error ? e.message : "Unknown error";
+        this.sectionNotFound = e instanceof SectionNotFoundError;
+      }
       this.loading = false;
     }
   };

@@ -3,6 +3,8 @@
   import type { Snippet } from "svelte";
   import { getRwContext } from "$lib/context";
   import NavigationSidebar from "./NavigationSidebar.svelte";
+  import Alert from "$lib/ui/primitives/Alert.svelte";
+  import Button from "$lib/ui/primitives/Button.svelte";
   import TocSidebar from "./TocSidebar.svelte";
   import TocPopover from "./TocPopover.svelte";
   import Breadcrumbs from "./Breadcrumbs.svelte";
@@ -32,7 +34,8 @@
   );
   let tocIds = $derived(tocEntries.map((entry) => entry.id));
 
-  let navEmpty = $derived(navigation.isEmpty);
+  const missingSection = $derived(navigation.sectionNotFound && !router.embedded);
+  let navEmpty = $derived(navigation.isEmpty || missingSection);
   // Keep the header mounted while the page is still loading: page data — and
   // thus the TOC — arrives just after navigation resolves, so hiding eagerly
   // would flash the header out and back in. Once loaded, an empty-nav site
@@ -53,6 +56,15 @@
   $effect(() => {
     ui.narrow = isLayoutNarrow(layoutSize.width);
   });
+
+  function goToSiteHome() {
+    const alreadyHome = router.path === "/";
+    ui.closeMobileMenu();
+    page.clear();
+    router.goto("/");
+    void navigation.load(undefined, { bypassCache: true });
+    if (alreadyHome) void page.load("/", { bypassCache: true });
+  }
 
   /** The `document#hash` the page has already scrolled to. */
   let arrivedAt: string | null = null;
@@ -154,7 +166,7 @@
   <div
     data-testid="layout-root"
     class="layout-root flex flex-col bg-bg-raised text-fg-default"
-    inert={ui.mobileMenuOpen}
+    inert={!navEmpty && ui.mobileMenuOpen}
   >
     <!-- Navigation Sidebar (Desktop) -->
     {#if !navEmpty}
@@ -195,6 +207,14 @@
         <div class="flex">
           <!-- Main Content -->
           <main class="min-w-0 flex-1">
+            {#if missingSection}
+              <div class="mb-6">
+                <Alert intent="danger">{navigation.error}</Alert>
+                <Button variant="secondary" size="sm" class="mt-2" onclick={goToSiteHome}>
+                  Go to site home
+                </Button>
+              </div>
+            {/if}
             {@render children()}
           </main>
 

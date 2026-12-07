@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Viewer metadata, placeholders, buttons, and dark-mode alert titles have improved text contrast.
+- **Breaking (pre-1.0):** navigation requests for an unknown section now return HTTP 404 or reject `getNavigation` instead of showing the whole site. Omit the section ref to request root navigation.
 
 ## [0.2.0] - 2026-11-05
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createApiClient, NotFoundError } from "./client";
+import { createApiClient, NotFoundError, SectionNotFoundError } from "./client";
 import type { ApiClient } from "./client";
 import type { ConfigResponse, NavigationTree, PageResponse } from "../types";
 
@@ -54,6 +54,14 @@ describe("fetchNavigation", () => {
 
     expect(fetch).toHaveBeenCalledWith("/_api/navigation", {});
     expect(result).toEqual(mockNavTree);
+  });
+
+  it("sends an explicitly empty ref instead of requesting the root", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 404 }));
+    const client = createApiClient("/_api", fetchFn);
+
+    await expect(client.fetchNavigation({ sectionRef: "" })).rejects.toThrow(SectionNotFoundError);
+    expect(fetchFn).toHaveBeenCalledWith("/_api/navigation?sectionRef=", {});
   });
 
   it("passes cache: no-store when bypassCache is true", async () => {

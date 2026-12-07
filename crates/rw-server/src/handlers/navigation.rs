@@ -77,6 +77,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn supplied_unknown_section_does_not_return_root_navigation() {
+        let server = TestServer::with_storage(MockStorage::new()).await;
+        let root = server.get("/_api/navigation").await;
+        assert_eq!(root.status, StatusCode::OK);
+        assert_eq!(root.json()["scope"]["path"], "/");
+
+        for section_ref in ["domain:default/missing", ""] {
+            let response = server
+                .get(&format!("/_api/navigation?sectionRef={section_ref}"))
+                .await;
+            assert_eq!(response.status, StatusCode::NOT_FOUND);
+            assert_eq!(
+                response.json(),
+                json!({"error": "Section not found", "sectionRef": section_ref})
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn repeated_navigation_requests_return_identical_bodies() {
         let storage = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"]
             .into_iter()

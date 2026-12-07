@@ -127,7 +127,7 @@ pub use rw_sections::SectionAnchor;
 /// A validated section namespace — see [`rw_sections::Namespace`].
 pub use rw_sections::Namespace;
 
-pub use site::Site;
+pub use site::{NavigationError, Site};
 pub use site_state::{NavItem, Navigation, PageEntry, ScopeInfo, SectionEntry};
 
 /// A heading entry for building a table-of-contents sidebar.

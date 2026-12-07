@@ -5,7 +5,7 @@ import type { NavigationTree, NavItem, SectionInfo } from "../types";
 import { SectionLinks, sectionRefString } from "$lib/sectionRefs";
 import { Navigation, collectParentPaths, getParentPaths } from "./navigation.svelte";
 import { Router } from "./router.svelte";
-import type { ApiClient } from "../api/client";
+import { SectionNotFoundError, type ApiClient } from "../api/client";
 
 // Torn down here rather than at the end of the test body: a failing assertion
 // would otherwise leak the root effect into later tests.
@@ -212,6 +212,52 @@ describe("navigation store", () => {
       expect(navigation.currentSectionRef).toBe(BILLING_REF);
     });
 
+    it("keeps retrying a missing scope instead of refreshing the last successful tree", async () => {
+      mockFetchNavigation
+        .mockResolvedValueOnce(mockTree)
+        .mockRejectedValue(new SectionNotFoundError(BILLING_REF));
+      const navigation = new Navigation(mockApiClient);
+
+      await navigation.load(ROOT_REF);
+      await navigation.load(BILLING_REF);
+      mockFetchNavigation.mockClear();
+      await navigation.refresh();
+      await navigation.refresh();
+
+      expect(mockFetchNavigation.mock.calls).toEqual([
+        [expect.objectContaining({ sectionRef: BILLING_REF, bypassCache: true })],
+        [expect.objectContaining({ sectionRef: BILLING_REF, bypassCache: true })],
+      ]);
+      expect(navigation.sectionNotFound).toBe(true);
+    });
+
+    it("keeps the missing-section error until a retry of the same scope succeeds", async () => {
+      const billingTree = scopedTree(billingSection, "/billing", []);
+      const { promise, resolve } = Promise.withResolvers<NavigationTree>();
+      mockFetchNavigation
+        .mockResolvedValueOnce(mockTree)
+        .mockRejectedValueOnce(new SectionNotFoundError(BILLING_REF))
+        .mockRejectedValueOnce(new Error("network down"))
+        .mockReturnValueOnce(promise);
+      const navigation = new Navigation(mockApiClient);
+
+      await navigation.load(ROOT_REF);
+      await navigation.load(BILLING_REF);
+      await navigation.refresh();
+      const retry = navigation.refresh();
+
+      expect(navigation.error).toBe(`Section not found: ${BILLING_REF}`);
+      expect(navigation.sectionNotFound).toBe(true);
+      expect(navigation.tree).toBe(mockTree);
+
+      resolve(billingTree);
+      await retry;
+
+      expect(navigation.error).toBeNull();
+      expect(navigation.sectionNotFound).toBe(false);
+      expect(navigation.tree).toBe(billingTree);
+    });
+
     it("aborts previous request when new load starts", async () => {
       let firstResolve: (value: NavigationTree) => void;
       const firstPromise = new Promise<NavigationTree>((resolve) => {
@@ -400,6 +446,27 @@ describe("navigation store", () => {
   });
 
   describe("loadSection", () => {
+    it("restores the last successful section after a different scope fails", async () => {
+      mockFetchNavigation
+        .mockResolvedValueOnce(mockTree)
+        .mockRejectedValueOnce(new SectionNotFoundError(BILLING_REF))
+        .mockResolvedValueOnce(mockTree);
+      const navigation = new Navigation(mockApiClient);
+
+      await navigation.load(ROOT_REF);
+      await navigation.loadSection(BILLING_REF);
+      expect(navigation.sectionNotFound).toBe(true);
+
+      await navigation.loadSection(ROOT_REF);
+
+      expect(mockFetchNavigation).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sectionRef: ROOT_REF }),
+      );
+      expect(navigation.error).toBeNull();
+      expect(navigation.sectionNotFound).toBe(false);
+      expect(navigation.tree).toBe(mockTree);
+    });
+
     const rootTree = scopedTree(rootSection, "/", []);
 
     it("reuses an unscoped tree whose scope is the requested section", async () => {

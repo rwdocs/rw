@@ -3,6 +3,7 @@
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use rw_error::error_chain;
+use rw_site::NavigationError;
 use rw_storage::StorageError;
 use serde_json::json;
 use tokio::task::JoinError;
@@ -51,6 +52,10 @@ pub(crate) enum HandlerError {
     #[error("Page not found: {0}")]
     PageNotFound(String),
 
+    /// Section not found for a scoped navigation request.
+    #[error("Section not found: {0}")]
+    SectionNotFound(String),
+
     /// Storage backend unavailable.
     #[error("Storage error")]
     Storage(#[from] StorageError),
@@ -60,12 +65,25 @@ pub(crate) enum HandlerError {
     Join(#[from] JoinError),
 }
 
+impl From<NavigationError> for HandlerError {
+    fn from(error: NavigationError) -> Self {
+        match error {
+            NavigationError::SectionNotFound(section_ref) => Self::SectionNotFound(section_ref),
+            NavigationError::Storage(error) => Self::Storage(error),
+        }
+    }
+}
+
 impl IntoResponse for HandlerError {
     fn into_response(self) -> Response {
         let (status, body) = match &self {
             Self::PageNotFound(path) => (
                 StatusCode::NOT_FOUND,
                 json!({"error": "Page not found", "path": path}),
+            ),
+            Self::SectionNotFound(section_ref) => (
+                StatusCode::NOT_FOUND,
+                json!({"error": "Section not found", "sectionRef": section_ref}),
             ),
             Self::Storage(e) => (
                 StatusCode::SERVICE_UNAVAILABLE,

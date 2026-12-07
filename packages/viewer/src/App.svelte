@@ -12,6 +12,7 @@
   import "./lib/diagram/rwDiagramElement";
   import type { NotifyFn } from "./types/notify";
   import { setRwContext } from "./lib/context";
+  import Alert from "$lib/ui/primitives/Alert.svelte";
   import Layout from "./components/Layout.svelte";
   import Page from "./pages/Page.svelte";
 
@@ -123,9 +124,10 @@
     const cleanupRouter = router.initRouter(rootElement);
     // `navigation.load` reports its own failures.
     const unsubStructureReload = liveReload.on("structure", () => {
-      void navigation.load(navigation.currentSectionRef ?? currentSectionRef, {
-        bypassCache: true,
-      });
+      const currentPath = router.path.replace(/\/+$/, "") || "/";
+      const meta = page.data?.meta;
+      const pageRef = meta?.path === currentPath ? meta.sectionRef : undefined;
+      void navigation.refresh(pageRef);
     });
     // Cleanup can run while init is suspended at an await; whatever init does
     // afterwards would outlive it, so it checks `signal` after each one.
@@ -148,9 +150,9 @@
 
     void (async () => {
       await navigation.load(currentSectionRef);
-      if (signal.aborted) return;
+      if (signal.aborted || !navigation.tree) return;
 
-      router.setScopePath(navigation.tree?.scope.path ?? "");
+      router.setScopePath(navigation.tree.scope.path);
     })();
 
     return () => {
@@ -165,13 +167,17 @@
 </script>
 
 <div bind:this={rootElement} class="h-full">
-  <Layout>
-    {#if showKit}
-      {#await import("./pages/Kit.svelte") then { default: Kit }}
-        <Kit />
-      {/await}
-    {:else}
-      <Page />
-    {/if}
-  </Layout>
+  {#if !router.resolved && navigation.error}
+    <Alert intent="danger" title="Failed to load navigation">{navigation.error}</Alert>
+  {:else}
+    <Layout>
+      {#if showKit}
+        {#await import("./pages/Kit.svelte") then { default: Kit }}
+          <Kit />
+        {/await}
+      {:else}
+        <Page />
+      {/if}
+    </Layout>
+  {/if}
 </div>
