@@ -4266,7 +4266,7 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 
 [[package]]
 name = "rw"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axoupdater",
  "clap",
@@ -4296,7 +4296,7 @@ dependencies = [
 
 [[package]]
 name = "rw-assets"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "mime_guess",
  "rust-embed",
@@ -4305,7 +4305,7 @@ dependencies = [
 
 [[package]]
 name = "rw-cache"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -4315,7 +4315,7 @@ dependencies = [
 
 [[package]]
 name = "rw-cache-s3"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aws-sdk-s3",
  "rw-cache",
@@ -4325,7 +4325,7 @@ dependencies = [
 
 [[package]]
 name = "rw-comments"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "htmlize",
@@ -4345,7 +4345,7 @@ dependencies = [
 
 [[package]]
 name = "rw-config"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "tempfile",
@@ -4355,7 +4355,7 @@ dependencies = [
 
 [[package]]
 name = "rw-confluence"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hex",
  "parking_lot 0.13.0",
@@ -4372,7 +4372,7 @@ dependencies = [
 
 [[package]]
 name = "rw-diagrams"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "parking_lot 0.13.0",
  "tempfile",
@@ -4380,25 +4380,25 @@ dependencies = [
 
 [[package]]
 name = "rw-embedded-preview"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "rw-error"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "rw-git-fixture"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "rw-kroki"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hex",
  "parking_lot 0.13.0",
@@ -4416,7 +4416,7 @@ dependencies = [
 
 [[package]]
 name = "rw-meta"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "rw-parser",
  "rw-sections",
@@ -4426,7 +4426,7 @@ dependencies = [
 
 [[package]]
 name = "rw-napi"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hex",
  "napi",
@@ -4449,7 +4449,7 @@ dependencies = [
 
 [[package]]
 name = "rw-parser"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "pretty_assertions",
  "pulldown-cmark",
@@ -4457,7 +4457,7 @@ dependencies = [
 
 [[package]]
 name = "rw-path-spelling"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "tempfile",
  "unicode-normalization",
@@ -4465,7 +4465,7 @@ dependencies = [
 
 [[package]]
 name = "rw-plantuml"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "parking_lot 0.13.0",
  "regex",
@@ -4476,7 +4476,7 @@ dependencies = [
 
 [[package]]
 name = "rw-renderer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "codspeed-divan-compat",
@@ -4489,7 +4489,7 @@ dependencies = [
 
 [[package]]
 name = "rw-sections"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "thiserror",
@@ -4497,7 +4497,7 @@ dependencies = [
 
 [[package]]
 name = "rw-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "axum",
  "hex",
@@ -4529,7 +4529,7 @@ dependencies = [
 
 [[package]]
 name = "rw-site"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "codspeed-divan-compat",
  "parking_lot 0.13.0",
@@ -4556,7 +4556,7 @@ dependencies = [
 
 [[package]]
 name = "rw-storage"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "parking_lot 0.13.0",
@@ -4568,7 +4568,7 @@ dependencies = [
 
 [[package]]
 name = "rw-storage-fs"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "glob",
  "ignore",
@@ -4588,7 +4588,7 @@ dependencies = [
 
 [[package]]
 name = "rw-storage-s3"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aws-config",
  "aws-sdk-s3",
@@ -4618,7 +4618,7 @@ dependencies = [
 
 [[package]]
 name = "rw-vcs"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "codspeed-divan-compat",
  "gix",
