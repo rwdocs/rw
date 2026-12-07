@@ -27,20 +27,10 @@ npm -w @rwdocs/core test        # NAPI tests; not in `make test`, run `make buil
 - Before committing, run `make format`.
 - After code changes, add user-facing changes (features, behavior changes,
   noticeable bug fixes) to `CHANGELOG.md` following
-  `.claude/skills/writing-changelog/SKILL.md`. Skip refactors and lint cleanups.
+  `.agents/skills/writing-changelog/SKILL.md`. Skip refactors and lint cleanups.
 - Keep `AGENTS.md` and `README.md` current with what you changed.
 - Keep Dependency Review on every pull request and include development and
   unknown dependency scopes. Path filters can leave a required check pending.
-
-## Area rules
-
-Open the matching file before working in that area:
-
-- `.claude/rules/rust.md` — any Rust code
-- `.claude/rules/playwright.md` — `packages/viewer/e2e/`
-- `.claude/rules/diagrams.md` — diagram rendering, and viewer code that
-  queries rendered page content
-- `.claude/rules/meta-and-storage.md` — `rw-meta`, `rw-storage*`, `rw-site`
 
 ## Pinned versions that move together
 
