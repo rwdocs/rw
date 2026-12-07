@@ -76,9 +76,10 @@ pub(crate) async fn get_file(
 /// header requires.
 fn matches_etag(value: &HeaderValue, etag: &str) -> bool {
     value.to_str().is_ok_and(|value| {
-        value.split(',').map(str::trim).any(|candidate| {
-            candidate == "*" || candidate.strip_prefix("W/").unwrap_or(candidate) == etag
-        })
+        value
+            .split(',')
+            .map(str::trim)
+            .any(|candidate| candidate == "*" || candidate.trim_prefix("W/") == etag)
     })
 }
 

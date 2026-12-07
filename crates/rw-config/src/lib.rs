@@ -400,7 +400,7 @@ impl Config {
         }
 
         for name in &self.server.allowed_hosts {
-            let bare = name.strip_prefix('.').unwrap_or(name);
+            let bare = name.trim_prefix('.');
             if bare.is_empty() || bare.contains(['*', ':', '/']) {
                 return Err(ConfigError::Validation(format!(
                     "server.allowed_hosts entry \"{name}\" is not a host name: \

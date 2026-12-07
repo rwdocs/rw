@@ -12,7 +12,7 @@
 /// a closer, and a closing `---` or `...` line. Its text keeps the source's
 /// line endings.
 pub(crate) fn split(markdown: &str) -> (Option<&str>, &str) {
-    let markdown = markdown.strip_prefix('\u{feff}').unwrap_or(markdown);
+    let markdown = markdown.trim_prefix('\u{feff}');
     let Some((opener, yaml)) = markdown.split_once('\n') else {
         return (None, markdown);
     };
@@ -39,8 +39,7 @@ pub(crate) fn split(markdown: &str) -> (Option<&str>, &str) {
 }
 
 fn is_closer(line: &str) -> bool {
-    let line = line.strip_suffix('\n').unwrap_or(line);
-    let line = line.strip_suffix('\r').unwrap_or(line);
+    let line = line.trim_suffix('\n').trim_suffix('\r');
     matches!(line.trim_end_matches(' '), "---" | "...")
 }
 

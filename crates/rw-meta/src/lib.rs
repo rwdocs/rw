@@ -121,7 +121,7 @@ impl Meta {
 /// to an empty title; this falls back to the stem verbatim, and then to
 /// `"Untitled"` if the stem itself is empty, so the result is never empty.
 fn resolve_filename_title(filename: &str) -> String {
-    let stem = filename.strip_suffix(".md").unwrap_or(filename);
+    let stem = filename.trim_suffix(".md");
     let titlecased = titlecase_from_slug(stem);
     if !titlecased.is_empty() {
         titlecased

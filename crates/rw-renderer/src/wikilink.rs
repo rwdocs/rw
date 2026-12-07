@@ -123,7 +123,7 @@ pub(crate) fn display_text<'a>(
     match resolution {
         WikilinkResolution::Broken(_) => Cow::Borrowed(dest_url),
         WikilinkResolution::Fragment => {
-            let fragment = dest_url.strip_prefix('#').unwrap_or(dest_url);
+            let fragment = dest_url.trim_prefix('#');
             Cow::Owned(fragment.replace('-', " "))
         }
         WikilinkResolution::Resolved { name, .. } => Cow::Borrowed(name),

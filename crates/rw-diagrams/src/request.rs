@@ -13,7 +13,7 @@ use crate::reads::FileStamp;
 /// canonical spelling, so an alias works on every path.
 #[must_use]
 pub fn canonical_language(language: &str) -> &str {
-    language.strip_prefix("kroki-").unwrap_or(language)
+    language.trim_prefix("kroki-")
 }
 
 /// Diagram file name suffixes and the fence language each one stands for.

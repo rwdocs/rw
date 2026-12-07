@@ -124,7 +124,7 @@ pub(crate) fn watch_patterns() -> Vec<Pattern> {
 /// directory — mirroring the standalone-`.md` arm of `file_path_to_url`.
 fn named_meta_url(rel_path: &Path) -> String {
     let filename = rel_path.file_name().map_or_default(|f| f.to_string_lossy());
-    let stem = filename.strip_suffix(META_SUFFIX).unwrap_or(&filename);
+    let stem = filename.trim_suffix(META_SUFFIX);
 
     match rel_path.parent() {
         Some(parent) if parent.as_os_str().is_empty() => stem.to_owned(),
