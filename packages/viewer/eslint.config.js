@@ -1,5 +1,4 @@
 import eslintPluginBetterTailwindcss from "eslint-plugin-better-tailwindcss";
-import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaults";
 import boundaries from "eslint-plugin-boundaries";
 import playwright from "eslint-plugin-playwright";
 import regexp from "eslint-plugin-regexp";
@@ -60,7 +59,6 @@ const OUR_PRIMITIVE_STEPS = "50|100|500|600|700";
 // Attribute selectors do not follow references into class tables. Extend only
 // correctness rules so the tables do not acquire formatting requirements.
 const CLASS_TABLE_SELECTORS = [
-  ...getDefaultSelectors(),
   {
     kind: "variable",
     name: "^[A-Z][A-Z0-9_]*_CLASSES$",
@@ -478,7 +476,7 @@ export default defineConfig([
       "better-tailwindcss/no-unknown-classes": [
         "error",
         {
-          selectors: CLASS_TABLE_SELECTORS,
+          selectors: { extends: CLASS_TABLE_SELECTORS },
           ignore: ["layout-*", "drawer-flow-*", "comment-body", "thread-card", "diagram-zoom-*"],
         },
       ],
@@ -520,7 +518,7 @@ export default defineConfig([
       "better-tailwindcss/no-restricted-classes": [
         "error",
         {
-          selectors: CLASS_TABLE_SELECTORS,
+          selectors: { extends: CLASS_TABLE_SELECTORS },
           restrict: [
             {
               pattern: `^(${COLOR_PREFIX_GROUP})-(${TAILWIND_HUES.join("|")})-(${PALETTE_STEPS})$`,
