@@ -7,14 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
+### New Features
+
+- **Markdown read targets in navigation** — Integrations can browse a site and see which entries they can read as Markdown without probing each page. See [Read Markdown from navigation](docs/embedding.md#read-markdown-from-navigation).
+
 ### Added
 
-- Navigation responses from `getNavigation()` and `rw serve` identify Markdown read targets on readable items and the active scope. See [Read Markdown from navigation](docs/embedding.md#read-markdown-from-navigation).
+- `getNavigation()` and `GET /_api/navigation` identify which entries and section landing pages can be read as Markdown. See [Read Markdown from navigation](docs/embedding.md#read-markdown-from-navigation).
 
 ### Changed
 
-- Viewer metadata, placeholders, buttons, and dark-mode alert titles have improved text contrast.
-- **Breaking (pre-1.0):** navigation requests for an unknown section now return HTTP 404 or reject `getNavigation` instead of showing the whole site. Omit the section ref to request root navigation.
+- **Breaking (pre-1.0):** Unknown navigation section refs now return HTTP 404 or reject `getNavigation()` with `InvalidArg` instead of showing the whole site. Omit the section ref for root navigation.
+- Building RW from source now requires Rust 1.100.0.
+
+### Fixed
+
+- Viewer metadata, placeholders, buttons, and dark-mode alert titles have better text contrast.
+- Comment highlights matched approximately against page text no longer start too early.
+
+### Security
+
+- The bundled viewer uses Svelte 5.59.2, which includes upstream fixes for client-side XSS and unbounded memory allocation.
+- RW uses gitoxide 0.91, which includes upstream security fixes for Git repository handling.
 
 ## [0.2.0] - 2026-11-05
 
