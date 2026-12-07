@@ -460,12 +460,9 @@ fn tracked_file(resolver: &PathResolver, path: &Path) -> Option<String> {
     })
 }
 
-/// The watched `source_dir`, matching event paths in the form the backend
-/// reports them.
-///
-/// notify does not report paths as configured: inotify makes a relative root
-/// absolute, and `FSEvents` canonicalizes it, resolving symlinks (macOS `/tmp`,
-/// `/var`). Matching only the configured form drops every event then.
+/// Notify preserves the configured watch root in event paths. Also accept
+/// absolute and canonical forms so equivalent paths (such as macOS `/tmp`
+/// and `/private/tmp`) resolve to the same watched root.
 struct WatchRoot {
     dir: PathBuf,
     absolute: PathBuf,
