@@ -64,8 +64,8 @@ impl From<Section> for SectionResponse {
     }
 }
 
-/// One link in a section's ancestry chain: a section ref and the subpath of
-/// that section's root.
+/// A section ref and a target path relative to that section. An empty
+/// `subpath` denotes the section root.
 #[napi(object)]
 pub struct SectionAnchorResponse {
     #[napi(js_name = "sectionRef")]
@@ -87,6 +87,8 @@ pub struct NavItemResponse {
     pub title: String,
     pub path: String,
     pub section: Option<SectionResponse>,
+    /// Canonical address if the entry has Markdown and resolves back to itself.
+    pub page: Option<SectionAnchorResponse>,
     pub children: Option<Vec<NavItemResponse>>,
 }
 
@@ -95,6 +97,8 @@ pub struct ScopeInfoResponse {
     pub path: String,
     pub title: String,
     pub section: SectionResponse,
+    /// Canonical Markdown address for the active scope, never the parent scope.
+    pub page: Option<SectionAnchorResponse>,
 }
 
 #[napi(object)]
