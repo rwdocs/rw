@@ -125,7 +125,7 @@ pub fn rewrite<'a, R: Rewrite>(
                 source,
                 ..
             })) if source.contains(|c| c != '\n' && c != '\r') => {
-                let body = source.strip_suffix('\n').unwrap_or(&source);
+                let body = source.trim_suffix('\n');
                 rewriter
                     .fence(&language, body)
                     .map_or(Step::Other, Step::Fence)
@@ -215,7 +215,7 @@ fn splice(
     // over it would glue the replacement to the fence.
     let end = markdown[..body.end]
         .strip_suffix('\n')
-        .map_or(body.end, |s| s.strip_suffix('\r').unwrap_or(s).len());
+        .map_or(body.end, |s| s.trim_suffix('\r').len());
     let separator = format!("{eol}{prefix}");
     let text = format!("{prefix}{}", replacement.replace('\n', &separator));
     (start..end, text)
@@ -392,7 +392,7 @@ fn line_start(markdown: &str, at: usize) -> usize {
     let before = &markdown[..at];
     // cmark starts a CRLF blank line's text at its `\n`: `\r\n` is one break.
     let before = if markdown[at..].starts_with('\n') {
-        before.strip_suffix('\r').unwrap_or(before)
+        before.trim_suffix('\r')
     } else {
         before
     };

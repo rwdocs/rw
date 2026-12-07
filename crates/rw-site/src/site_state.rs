@@ -649,12 +649,7 @@ impl SiteState {
         } else {
             path.strip_prefix(&self.source_dir)?.strip_prefix('/')?
         };
-        Some(
-            in_source
-                .strip_suffix(".md")
-                .unwrap_or(in_source)
-                .to_owned(),
-        )
+        Some(in_source.trim_suffix(".md").to_owned())
     }
 
     /// Returns the resolution fingerprint — a hash of the cross-page inputs

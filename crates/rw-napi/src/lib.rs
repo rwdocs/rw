@@ -164,7 +164,7 @@ pub fn create_site(config: SiteConfig) -> Result<RwSite> {
 
 /// The read methods take `PageMeta.path` (`/guide`) as well as `guide`.
 fn site_path(path: &str) -> &str {
-    path.strip_prefix('/').unwrap_or(path)
+    path.trim_prefix('/')
 }
 
 // By value so it fits `map_err` directly.
