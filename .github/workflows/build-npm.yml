@@ -66,7 +66,7 @@ jobs:
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         if: ${{ contains(matrix.target, 'musl') }}
         with:
-          tool: cargo-zigbuild
+          tool: cargo-zigbuild@0.24.1
           fallback: none
 
       - name: Set up Node.js
