@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Navigation responses from `getNavigation()` and `rw serve` identify Markdown read targets on readable items and the active scope. See [Read Markdown from navigation](docs/embedding.md#read-markdown-from-navigation).
+
 ### Changed
 
 - Viewer metadata, placeholders, buttons, and dark-mode alert titles have improved text contrast.

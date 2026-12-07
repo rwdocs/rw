@@ -85,6 +85,8 @@ pub struct NavItemResponse {
     pub path: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub section: Option<Section>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<SectionAnchor>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<NavItemResponse>,
 }
@@ -133,6 +135,7 @@ impl From<NavItem> for NavItemResponse {
             title: item.title,
             path: item.path,
             section: item.section,
+            page: item.page,
             children: item.children.into_iter().map(Self::from).collect(),
         }
     }
@@ -176,15 +179,22 @@ mod tests {
                     "title": "Billing",
                     "path": "/billing",
                     "section": {"kind": "domain", "namespace": "default", "name": "billing"},
+                    "page": {"sectionRef": "domain:default/billing", "subpath": ""},
                 },
                 {
                     "title": "Guide",
                     "path": "/guide",
-                    "children": [{"title": "Setup", "path": "/guide/setup"}],
+                    "page": {"sectionRef": "section:default/root", "subpath": "guide"},
+                    "children": [{
+                        "title": "Setup",
+                        "path": "/guide/setup",
+                        "page": {"sectionRef": "section:default/root", "subpath": "guide/setup"},
+                    }],
                 },
             ])
         );
         assert!(json.get("parentScope").is_none());
+        assert!(json["scope"].get("page").is_none());
     }
 
     #[test]

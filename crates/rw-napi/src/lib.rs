@@ -48,6 +48,7 @@ fn convert_nav_item(item: api::NavItemResponse) -> NavItemResponse {
         title: item.title,
         path: item.path,
         section: item.section.map(SectionResponse::from),
+        page: item.page.map(Into::into),
         children: if item.children.is_empty() {
             None
         } else {
@@ -61,6 +62,7 @@ fn convert_scope_info(info: ScopeInfo) -> ScopeInfoResponse {
         path: info.path,
         title: info.title,
         section: info.section.into(),
+        page: info.page.map(Into::into),
     }
 }
 
@@ -514,6 +516,7 @@ mod tests {
             title: "Getting Started".to_owned(),
             path: "/guide/start".to_owned(),
             section: None,
+            page: None,
             children: vec![],
         };
         let result = convert_nav_item(item.into());
@@ -533,10 +536,12 @@ mod tests {
                 namespace: rw_site::Namespace::default(),
                 name: "guides".to_owned(),
             }),
+            page: None,
             children: vec![NavItem {
                 title: "Setup".to_owned(),
                 path: "/guides/setup".to_owned(),
                 section: None,
+                page: None,
                 children: vec![],
             }],
         };
@@ -608,6 +613,7 @@ mod tests {
                 namespace: rw_site::Namespace::default(),
                 name: "domains".to_owned(),
             },
+            page: None,
         };
         let result = convert_scope_info(info);
         assert_eq!(result.path, "/domains");

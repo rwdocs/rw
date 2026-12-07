@@ -47,6 +47,7 @@ mod tests {
     #[tokio::test]
     async fn scoped_navigation_serializes_scope_and_parent_scope() {
         let storage = MockStorage::new()
+            .with_file("", "Home", "# Home")
             .with_document_meta("billing", "title: Billing\nkind: domain")
             .with_content("billing", "# Billing")
             .with_file("billing/overview", "Overview", "# Overview");
@@ -64,7 +65,12 @@ mod tests {
                 "path": "/billing",
                 "title": "Billing",
                 "section": {"kind": "domain", "namespace": "default", "name": "billing"},
+                "page": {"sectionRef": "domain:default/billing", "subpath": ""},
             })
+        );
+        assert_eq!(
+            json["items"][0]["page"],
+            json!({"sectionRef": "domain:default/billing", "subpath": "overview"})
         );
         assert_eq!(
             json["parentScope"],

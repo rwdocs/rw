@@ -354,6 +354,30 @@ A supplied ref that does not resolve returns HTTP 404 from `rw serve`.
 host wraps the native API, map that rejection to 404 rather than treating it
 as a storage failure or retrying without the scope.
 
+## Read Markdown from navigation
+
+`getNavigation()` and the navigation HTTP API include an optional `page`
+target on items and on the active `scope`. A section can have both `section`
+for browsing its children and `page` for reading its landing page. The
+`parentScope` is only a back link.
+
+Given a target, resolve it with the same site before reading the Markdown:
+
+```js
+async function readNavigationEntry(site, entry) {
+  if (!entry.page) return null;
+  const { sectionRef, subpath } = entry.page;
+  const path = await site.pagePathFor(sectionRef, subpath);
+  if (path === null) return null;
+  return (await site.getPageMarkdown(path))?.markdown ?? null;
+}
+```
+
+A section root has `subpath: ""`. RW omits `page` for virtual entries and for
+pages whose canonical address would resolve elsewhere, such as under a
+duplicate section ref. The target describes the snapshot used for navigation;
+it does not pin the site for later reads.
+
 ## Resolve section ancestry with `sectionAncestry`
 
 Both the page response (`renderPage` / the page HTTP API) and the navigation

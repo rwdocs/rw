@@ -130,6 +130,8 @@ export interface NavItemResponse {
   title: string
   path: string
   section?: SectionResponse
+  /** Canonical address if the entry has Markdown and resolves back to itself. */
+  page?: SectionAnchorResponse
   children?: Array<NavItemResponse>
 }
 
@@ -256,6 +258,8 @@ export interface ScopeInfoResponse {
   path: string
   title: string
   section: SectionResponse
+  /** Canonical Markdown address for the active scope, never the parent scope. */
+  page?: SectionAnchorResponse
 }
 
 export interface SearchDocumentResponse {
@@ -264,8 +268,8 @@ export interface SearchDocumentResponse {
 }
 
 /**
- * One link in a section's ancestry chain: a section ref and the subpath of
- * that section's root.
+ * A section ref and a target path relative to that section. An empty
+ * `subpath` denotes the section root.
  */
 export interface SectionAnchorResponse {
   sectionRef: string

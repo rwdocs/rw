@@ -41,6 +41,8 @@ pub struct NavItem {
     /// Present when this item is a section root. Contains the section kind
     /// and name (e.g., `kind: "domain"`, `name: "billing"`).
     pub section: Option<Section>,
+    /// Canonical address if the entry has Markdown and resolves back to itself.
+    pub page: Option<SectionAnchor>,
     /// Child navigation items. Empty for section roots and leaf pages.
     pub children: Vec<NavItem>,
 }
@@ -128,6 +130,9 @@ pub struct ScopeInfo {
     pub title: String,
     /// Section identity (kind + name) for this scope.
     pub section: Section,
+    /// Canonical Markdown address for the active scope, never the parent scope.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<SectionAnchor>,
 }
 
 /// The navigation tree for a single [section](crate#sections-and-scoped-navigation) scope.
@@ -152,6 +157,34 @@ pub struct Navigation {
     /// itself (empty subpath), then its ancestors nearest-first with the root
     /// last.
     pub section_ancestry: BTreeMap<String, Vec<SectionAnchor>>,
+}
+
+struct ReadableScope<'a> {
+    path: &'a str,
+    section_ref: String,
+}
+
+impl ReadableScope<'_> {
+    fn target(&self, document: &Document) -> Option<SectionAnchor> {
+        if !document.has_content {
+            return None;
+        }
+        let subpath = if self.path.is_empty() {
+            document.path.as_str()
+        } else if document.path == self.path {
+            ""
+        } else {
+            document.path.strip_prefix(self.path)?.strip_prefix('/')?
+        };
+        // A trailing-slash child can have an empty subpath, which resolves to the root.
+        if subpath.is_empty() && document.path != self.path {
+            return None;
+        }
+        Some(SectionAnchor {
+            section_ref: self.section_ref.clone(),
+            subpath: subpath.to_owned(),
+        })
+    }
 }
 
 /// Immutable snapshot of the document hierarchy.
@@ -320,6 +353,7 @@ impl SiteState {
             path: format!("/{scope_path}"),
             title: self.scope_title(scope_path),
             section: section.clone(),
+            page: None,
         }
     }
 
@@ -423,12 +457,18 @@ impl SiteState {
             .sections
             .get(scope_path)
             .expect("navigation scope must be a section root");
+        let readable_scope = self.readable_scope(scope_path, section);
         let items: Vec<NavItem> = self
             .get_children_with_content(scope_path)
             .into_iter()
-            .map(|page| self.build_nav_item_with_section_cutoff(page))
+            .map(|page| self.build_nav_item_with_section_cutoff(page, readable_scope.as_ref()))
             .collect();
-        let scope = self.scope_info(scope_path, section);
+        let scope = ScopeInfo {
+            page: readable_scope
+                .as_ref()
+                .and_then(|scope| scope.target(self.get_page(scope_path)?)),
+            ..self.scope_info(scope_path, section)
+        };
         let parent_scope = self
             .sections
             .parent(scope_path)
@@ -593,27 +633,41 @@ impl SiteState {
             .find_map(|(i, _)| self.page_path_for(&document_id[..i], &document_id[i + 1..]))
     }
 
-    /// Build [`NavItem`] but stop recursion at section boundaries.
-    ///
-    /// Sections become leaf nodes - they don't include their children.
-    /// Only includes children that have markdown content in their subtree.
-    fn build_nav_item_with_section_cutoff(&self, document: &Document) -> NavItem {
-        let section = self.sections.get(&document.path);
+    fn readable_scope<'p>(&self, path: &'p str, section: &Section) -> Option<ReadableScope<'p>> {
+        let section_ref = section.to_string();
+        // An entry's subpath round-trips only if its ref resolves to this root.
+        (self.sections.find_by_ref(&section_ref) == Some(path))
+            .then_some(ReadableScope { path, section_ref })
+    }
 
-        // Sections become leaf nodes - don't include children
-        let children = if section.is_some() {
-            Vec::new()
+    fn build_nav_item_with_section_cutoff(
+        &self,
+        document: &Document,
+        scope: Option<&ReadableScope<'_>>,
+    ) -> NavItem {
+        let section = self.sections.get(&document.path);
+        // The cutoff means ordinary items share the active scope;
+        // section boundaries point to their own landing pages.
+        let (page, children) = if let Some(section) = section {
+            let page = self
+                .readable_scope(&document.path, section)
+                .and_then(|scope| scope.target(document));
+            (page, Vec::new())
         } else {
-            self.get_children_with_content(&document.path)
+            let page = scope.and_then(|scope| scope.target(document));
+            let children = self
+                .get_children_with_content(&document.path)
                 .into_iter()
-                .map(|child| self.build_nav_item_with_section_cutoff(child))
-                .collect()
+                .map(|child| self.build_nav_item_with_section_cutoff(child, scope))
+                .collect();
+            (page, children)
         };
 
         NavItem {
             title: document.meta.title.clone(),
             path: format!("/{}", document.path),
             section: section.cloned(),
+            page,
             children,
         }
     }
@@ -1457,6 +1511,22 @@ mod tests {
         let titles: Vec<_> = nav.items.iter().map(|i| i.title.as_str()).collect();
         assert!(titles.contains(&"Payments"));
         assert!(titles.contains(&"Invoicing"));
+    }
+
+    #[test]
+    fn navigation_omits_target_when_a_trailing_slash_child_resolves_to_its_section_root() {
+        let site = snapshot(&[
+            section("billing", "Billing", "domain"),
+            page("billing/", "Trailing slash"),
+        ]);
+
+        let nav = site.navigation("billing");
+        assert_eq!(nav.scope.page.unwrap().subpath, "");
+        let [child] = nav.items.as_slice() else {
+            panic!("expected one child, got {:?}", nav.items);
+        };
+        assert_eq!(child.path, "/billing/");
+        assert_eq!(child.page, None);
     }
 
     #[test]
