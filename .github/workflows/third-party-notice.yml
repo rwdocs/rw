@@ -26,7 +26,7 @@ jobs:
         with:
           # Pinned for the reason ci.yml gives. Keep the two equal: that job is
           # what proves every license still resolves before a release runs.
-          tool: cargo-about@0.9.1
+          tool: cargo-about@0.9.3
 
       # Do NOT set `targets` in about.toml: with none set the graph is the union
       # over every platform, which is what makes this one file correct for all
