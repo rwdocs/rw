@@ -126,7 +126,7 @@ jobs:
         with:
           # Pinned so a cargo-shear release that detects more cannot fail CI
           # with no rw change.
-          tool: cargo-shear@1.13.3
+          tool: cargo-shear@1.14.1
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
