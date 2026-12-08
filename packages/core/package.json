@@ -25,7 +25,7 @@
     "prepublishOnly": "napi prepublish --skip-optional-publish --no-gh-release"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.10.12"
+    "@napi-rs/cli": "^3.11.1"
   },
   "files": [
     "index.js",
