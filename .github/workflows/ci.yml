@@ -164,7 +164,7 @@ jobs:
           # Pinned: cargo-deny changes check defaults across releases, so a
           # float would let a cargo-deny release fail CI with no rw change.
           # cargo-about is pinned for the same reason.
-          tool: cargo-deny@0.22.0,cargo-about@0.9.3
+          tool: cargo-deny@0.22.2,cargo-about@0.9.3
 
       # Licenses and sources only — advisories are Dependabot's. Both are a
       # pure function of Cargo.lock, so this never fails a PR that did not
